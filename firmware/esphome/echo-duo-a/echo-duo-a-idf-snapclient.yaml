@@ -121,4 +121,7 @@ packages:
       - firmware/esphome/packages/monitoring-wifi.yaml
       - firmware/esphome/packages/light.yaml
       # Optional ethernet (replace wifi config if you use this)
+      # Removing `wifi:` also turns off the PSRAM copy of received ethernet
+      # frames and drops lwIP to a 16KB window, so include both lines (#183).
       # - firmware/esphome/packages/ethernet-w5500.yaml
+      # - firmware/esphome/packages/ethernet-w5500-esp32.yaml
