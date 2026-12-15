@@ -86,7 +86,25 @@ micro_wake_word:
                 switch.is_on: timer_ringing
               then:
                 - switch.turn_off: timer_ringing
-                - micro_wake_word.start:
+                # A wake word that lands here arrives from on_wake_word_detected, and
+                # micro_wake_word (stop_after_detection) stops itself right after this
+                # trigger returns, so starting it now is a no-op ("already running") and
+                # it stays stopped: no pipeline runs, so on_end never restarts it. Wait
+                # for that stop, then start it again. From the button it never stops,
+                # so the wait times out and the start is skipped.
+                - wait_until:
+                    condition:
+                      not:
+                        micro_wake_word.is_running:
+                    timeout: 1s
+                - if:
+                    condition:
+                      and:
+                        - switch.is_on: use_wake_word
+                        - not:
+                            micro_wake_word.is_running:
+                    then:
+                      - micro_wake_word.start:
               else:
                 - if:
                     condition:
