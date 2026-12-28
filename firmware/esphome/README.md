@@ -8,6 +8,7 @@ ESPHome configurations for the Esparagus Echo boards. There is a folder per boar
 - [Which config do I need](#which-config-do-i-need)
 - [Duplex experiment: player and source on one board](#duplex-experiment-player-and-source-on-one-board)
 - [Packages](#packages)
+- [24-bit playback](#24-bit-playback)
 - [Pairing with Music Assistant](#pairing-with-music-assistant)
 - [Building and flashing](#building-and-flashing)
 - [Secrets](#secrets)
@@ -129,6 +130,25 @@ The two button packages are mutually exclusive, since both define the button, th
 The gestures are ordinary `on_multi_click` entries, so a board config can add one of its own with `!extend` on `center_button`. Lists merge by appending, so a new gesture is added to the shipped four rather than replacing them; pick timings that do not overlap.
 
 The `*-addon-*` packages extend a base package rather than standing on their own, so each one needs its base package in the same config.
+
+## 24-bit playback
+
+Sendspin plays 16-bit audio by default. To play 24-bit, set this in the device config's `substitutions:`:
+
+```yaml
+substitutions:
+  audio_bits_per_sample: "24"
+```
+
+That runs the Sendspin decoder, the media resampler and the mixer at 24 bits, and sends the audio to the DAC in 32-bit I2S slots. Announcements and TTS stay 16-bit; the mixer converts them. Set `"16"` to go back.
+
+Before switching a board, keep in mind:
+
+- **TAS5805M / TAS5825M**: read 32-bit slots without any driver change. Tested on the TAS5825M (Louder Esparagus Plus S3).
+- **PCM5122**: the `dac-pcm5122` packages switch the DAC's word length along with the setting. A config that sets up its own PCM5122 has to set `bits_per_sample: 32bit` on it, or the DAC keeps only the top 16 bits.
+- **MA12070P**: already runs 32-bit slots; only the mixer and decoder change.
+- **MAX98357A** and other DACs without a driver detect the slot width themselves, but gain little from 24-bit.
+- **Classic ESP32 (no S3)**: 24-bit costs more CPU and internal RAM. Test it on the board before relying on it.
 
 ## Pairing with Music Assistant
 
